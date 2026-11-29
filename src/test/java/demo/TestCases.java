@@ -1,6 +1,8 @@
 package demo;
 
-import org.openqa.selenium.By;
+import java.util.List;
+import java.util.logging.Level;
+
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.chrome.ChromeDriverService;
 import org.openqa.selenium.chrome.ChromeOptions;
@@ -10,33 +12,16 @@ import org.testng.annotations.AfterTest;
 import org.testng.annotations.BeforeTest;
 import org.testng.annotations.Test;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.logging.Level;
-
-
-// import io.github.bonigarcia.wdm.WebDriverManager;
 import demo.wrappers.Wrappers;
+import demo.wrappers.Wrappers.ProductDetails;
 
 public class TestCases {
     ChromeDriver driver;
+    Wrappers wrappers;
 
-    /*
-     * TODO: Write your tests here with testng @Test annotation. 
-     * Follow `testCase01` `testCase02`... format or what is provided in instructions
-     */
-
-     
-    /*
-     * Do not change the provided methods unless necessary, they will help in automation and assessment
-     */
     @BeforeTest
-    public void startBrowser()
-    {
+    public void startBrowser() {
         System.setProperty("java.util.logging.config.file", "logging.properties");
-
-        // NOT NEEDED FOR SELENIUM MANAGER
-        // WebDriverManager.chromedriver().timeout(30).setup();
 
         ChromeOptions options = new ChromeOptions();
         LoggingPreferences logs = new LoggingPreferences();
@@ -46,18 +31,69 @@ public class TestCases {
         options.setCapability("goog:loggingPrefs", logs);
         options.addArguments("--remote-allow-origins=*");
 
-        System.setProperty(ChromeDriverService.CHROME_DRIVER_LOG_PROPERTY, "build/chromedriver.log"); 
+        System.setProperty(
+            ChromeDriverService.CHROME_DRIVER_LOG_PROPERTY,
+            "build/chromedriver.log"
+        );
 
         driver = new ChromeDriver(options);
-
         driver.manage().window().maximize();
+        wrappers = new Wrappers(driver);
+    }
+
+    @Test
+    public void testCase01() {
+        wrappers.openUrl("https://www.flipkart.com/");
+        wrappers.closeLoginPopupIfPresent();
+        wrappers.searchProduct("Washing Machine");
+        wrappers.sortByPopularity();
+
+        int productCount = wrappers.getCountOfProductsWithRatingAtMostFour();
+
+        System.out.println(
+            "Count of Washing Machines with rating less than or equal to 4: "
+            + productCount
+        );
+    }
+
+    @Test
+    public void testCase02() {
+        wrappers.openUrl("https://www.flipkart.com/");
+        wrappers.closeLoginPopupIfPresent();
+        wrappers.searchProduct("iPhone");
+
+        List<ProductDetails> products =
+            wrappers.getProductsWithDiscountGreaterThan(17);
+
+        for (ProductDetails product : products) {
+            System.out.println(
+                "Title: " + product.getTitle()
+                + " | Discount: " + product.getDiscount() + "%"
+            );
+        }
+    }
+
+    @Test
+    public void testCase03() {
+        wrappers.openUrl("https://www.flipkart.com/");
+        wrappers.closeLoginPopupIfPresent();
+        wrappers.searchProduct("Coffee Mug");
+        wrappers.selectFourStarsAndAbove();
+
+        List<ProductDetails> products = wrappers.getTopProductsByReviews(5);
+
+        for (ProductDetails product : products) {
+            System.out.println(
+                "Title: " + product.getTitle()
+                + " | Image URL: " + product.getImageUrl()
+                + " | Reviews: " + product.getReviews()
+            );
+        }
     }
 
     @AfterTest
-    public void endTest()
-    {
+    public void endTest() {
         driver.close();
         driver.quit();
-
     }
 }
