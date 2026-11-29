@@ -25,7 +25,7 @@ public class Wrappers {
     }
 
     public void closeLoginPopupIfPresent() {
-        List<WebElement> closeButtons = driver.findElements(By.xpath("//button[contains(text(),'✕') or contains(text(),'X')]"));
+                List<WebElement> closeButtons = driver.findElements(By.xpath("//button[contains(text(),'X')]"));
         if (!closeButtons.isEmpty()) {
             closeButtons.get(0).click();
         }
@@ -123,7 +123,7 @@ public class Wrappers {
     }
 
     private double getRating(String text) {
-        String[] values = text.replace('★', ' ').split(" ");
+                String[] values = text.split(" ");
         for (String value : values) {
             try {
                 double rating = Double.parseDouble(value.trim());
